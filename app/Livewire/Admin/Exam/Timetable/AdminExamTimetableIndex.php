@@ -363,11 +363,13 @@ class AdminExamTimetableIndex extends Component
                         $modulesQuestions = $modulesQuestions->shuffle()->values();
                     } else {
                         // Acak Per Topik (default: topic_grouped):
-                        // Soal sudah diambil per-topik secara acak (inRandomOrder per loop)
-                        // Kita hanya perlu memastikan urutan topik tetap,
-                        // tapi soal dalam setiap topik sudah teracak dari query DB
-                        // Tidak perlu shuffle ulang — urutan collection sudah: topik1(acak), topik2(acak), ...
-                        $modulesQuestions = $modulesQuestions->values();
+                        // Kelompokkan berdasarkan topic_id lalu acak soal di dalam masing-masing topik
+                        $modulesQuestions = $modulesQuestions
+                            ->groupBy(fn ($item) => (string) ($item->topic_id ?? ''))
+                            ->sortKeys()
+                            ->map(fn ($group) => $group->shuffle())
+                            ->flatten(1)
+                            ->values();
                     }
                 } else {
                     $modulesQuestions = $modulesQuestions->sortBy('order')->values();

@@ -40,6 +40,8 @@ class AdminMasterModuleIndex extends Component
 
     public $random_question;
 
+    public $random_answer = false;
+
     public $total_questions;
 
     public $question_pick_type = 'manual';
@@ -80,7 +82,7 @@ class AdminMasterModuleIndex extends Component
 
     public function render()
     {
-        $modules = Module::withoutGlobalScope('user_scope')->search($this->search)->select('id', 'question_type_id', 'name', 'duration', 'description', 'random_question', 'studys', 'question_pick_type')
+        $modules = Module::withoutGlobalScope('user_scope')->search($this->search)->select('id', 'question_type_id', 'name', 'duration', 'description', 'random_question', 'random_answer', 'studys', 'question_pick_type')
             ->with([
                 'questionType:id,name',
             ])
@@ -338,7 +340,7 @@ class AdminMasterModuleIndex extends Component
     public function closeModal()
     {
         $this->resetValidation();
-        $this->reset(['data_id', 'question_type_id', 'name', 'duration', 'description', 'random_question', 'total_questions', 'studys', 'is_all_study', 'is_all_questions', 'category_question_settings', 'topic_question_settings', 'material_category_question_settings', 'question_pick_type', 'searchCategory', 'searchTopic', 'searchMaterialCategory', 'filterMaterialCategoryTopicId']);
+        $this->reset(['data_id', 'question_type_id', 'name', 'duration', 'description', 'random_question', 'random_answer', 'total_questions', 'studys', 'is_all_study', 'is_all_questions', 'category_question_settings', 'topic_question_settings', 'material_category_question_settings', 'question_pick_type', 'searchCategory', 'searchTopic', 'searchMaterialCategory', 'filterMaterialCategoryTopicId']);
         $this->initializeCategoryQuestionSettings();
         $this->initializeTopicQuestionSettings();
         $this->initializeMaterialCategoryQuestionSettings();
@@ -473,7 +475,8 @@ class AdminMasterModuleIndex extends Component
                 'question_type_id' => $this->question_type_id,
                 'name' => $this->name,
                 'duration' => $this->duration,
-                'random_question' => $this->random_question,
+                'random_question' => (bool) $this->random_question,
+                'random_answer' => (bool) $this->random_answer,
                 'total_questions' => $this->total_questions,
                 'description' => $this->description,
                 'studys' => $this->studys,
@@ -515,7 +518,8 @@ class AdminMasterModuleIndex extends Component
         $this->question_type_id = $result?->question_type_id;
         $this->name = $result?->name;
         $this->duration = $result?->duration;
-        $this->random_question = $result?->random_question;
+        $this->random_question = (bool) ($result?->random_question ?? false);
+        $this->random_answer = (bool) ($result?->random_answer ?? false);
         $this->total_questions = $result?->total_questions;
         $this->description = $result?->description;
         $this->question_pick_type = $result?->question_pick_type ?? 'manual';
@@ -546,6 +550,9 @@ class AdminMasterModuleIndex extends Component
             if ($module) {
                 $module->random_question = ! $module->random_question;
                 $module->save();
+                \App\Models\Timetable\TimetableModule::withoutGlobalScopes()
+                    ->where('module_id', $module->id)
+                    ->update(['random_question' => (bool) $module->random_question]);
             }
             DB::commit();
         } catch (Exception|Throwable $th) {
@@ -556,6 +563,32 @@ class AdminMasterModuleIndex extends Component
                 'line' => $th->getLine(),
             ];
             Log::error('Ada Kesalahaan saat AdminMasterModuleIndex => toggleRandomQuestion', $error);
+
+            return AlertHelper::error('Gagal', 'Ada kesalahan saat mengubah data');
+        }
+    }
+
+    public function toggleRandomAnswer($id)
+    {
+        try {
+            DB::beginTransaction();
+            $module = Module::find($id);
+            if ($module) {
+                $module->random_answer = ! $module->random_answer;
+                $module->save();
+                \App\Models\Timetable\TimetableModule::withoutGlobalScopes()
+                    ->where('module_id', $module->id)
+                    ->update(['random_answer' => (bool) $module->random_answer]);
+            }
+            DB::commit();
+        } catch (Exception|Throwable $th) {
+            DB::rollBack();
+            $error = [
+                'message' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+            ];
+            Log::error('Ada Kesalahaan saat AdminMasterModuleIndex => toggleRandomAnswer', $error);
 
             return AlertHelper::error('Gagal', 'Ada kesalahan saat mengubah data');
         }

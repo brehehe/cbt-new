@@ -62,6 +62,7 @@
                         <th>Modul</th>
                         <th>Durasi</th>
                         <th>Soal Acak</th>
+                        <th>Opsi Acak</th>
                         <th>Tipe Pengambilan Soal</th>
                         <th>Deskripsi</th>
                         <th class="w-1 center">Aksi</th>
@@ -79,6 +80,17 @@
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" wire:click="toggleRandomQuestion('{{ $result->id }}')"
                                             class="sr-only peer" {{ $result->random_question ? 'checked' : '' }}>
+                                        <div
+                                            class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                        </div>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex items-center mt-2" wire:key="ans-{{ $result->id }}-{{ $result->random_answer ? '1' : '0' }}">
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" wire:click="toggleRandomAnswer('{{ $result->id }}')"
+                                            class="sr-only peer" {{ $result->random_answer ? 'checked' : '' }}>
                                         <div
                                             class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
                                         </div>

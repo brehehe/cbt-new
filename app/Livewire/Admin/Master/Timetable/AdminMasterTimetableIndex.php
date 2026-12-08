@@ -1391,6 +1391,21 @@ class AdminMasterTimetableIndex extends Component
                     ->orderBy('order')
                     ->get();
 
+                $shouldRandomizeQuestion = (bool) ($timetable->timetableModule->random_question ?? $timetable->module?->random_question ?? false);
+                if ($shouldRandomizeQuestion && $timetableQuestions->isNotEmpty()) {
+                    $randomQuestionMode = Auth::user()?->company?->random_question_mode ?? 'topic_grouped';
+                    if ($randomQuestionMode === 'fully_random') {
+                        $timetableQuestions = $timetableQuestions->shuffle()->values();
+                    } else {
+                        $timetableQuestions = $timetableQuestions
+                            ->groupBy(fn ($item) => (string) ($item->topic_id ?? ''))
+                            ->sortKeys()
+                            ->map(fn ($group) => $group->shuffle())
+                            ->flatten(1)
+                            ->values();
+                    }
+                }
+
                 $now = now();
                 $companyId = Auth::user()->company_id;
                 $userModuleQuestionsData = [];

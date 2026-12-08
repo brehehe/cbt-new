@@ -136,7 +136,7 @@ class Timetable extends Model
         foreach ($moduleIds as $moduleId) {
             $syncedForModule = DB::transaction(function () use ($timetable, $moduleId) {
                 $module = Module::withoutGlobalScopes()
-                    ->select('id', 'studys', 'user_id', 'question_type_id', 'name', 'description', 'duration', 'random_question', 'question_pick_type', 'total_questions', 'company_id')
+                    ->select('id', 'studys', 'user_id', 'question_type_id', 'name', 'description', 'duration', 'random_question', 'random_answer', 'question_pick_type', 'total_questions', 'company_id')
                     ->find($moduleId);
 
                 if (! $module) {
@@ -157,7 +157,8 @@ class Timetable extends Model
                         'name' => $module->name,
                         'description' => $module->description,
                         'duration' => $module->duration,
-                        'random_question' => $module->random_question,
+                        'random_question' => (bool) ($module->random_question ?? false),
+                        'random_answer' => (bool) ($module->random_answer ?? false),
                         'total_questions' => $timetable->total_questions ?? $module->total_questions,
                         'company_id' => $companyId,
                     ],

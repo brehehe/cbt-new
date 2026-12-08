@@ -53,6 +53,8 @@ class AdminMasterModuleQuestionIndex extends Component
 
     public $random_question;
 
+    public $random_answer = false;
+
     public $total_questions;
 
     public $question_pick_type = 'manual';
@@ -242,7 +244,8 @@ class AdminMasterModuleQuestionIndex extends Component
         $this->name = $this->get_module?->name;
         $this->duration = $this->get_module?->duration;
         $this->description = $this->get_module?->description;
-        $this->random_question = $this->get_module?->random_question;
+        $this->random_question = (bool) ($this->get_module?->random_question ?? false);
+        $this->random_answer = (bool) ($this->get_module?->random_answer ?? false);
         $this->total_questions = $this->get_module?->total_questions;
         $this->question_pick_type = $this->get_module?->question_pick_type ?? 'manual';
         $this->is_all_study = $this->get_module?->is_all_study;
@@ -695,7 +698,8 @@ class AdminMasterModuleQuestionIndex extends Component
                 'question_type_id' => $this->question_type_id,
                 'name' => $this->name,
                 'duration' => $this->duration,
-                'random_question' => $this->random_question,
+                'random_question' => (bool) $this->random_question,
+                'random_answer' => (bool) $this->random_answer,
                 'total_questions' => $this->total_questions,
                 'description' => $this->description,
                 'studys' => $this->studys,

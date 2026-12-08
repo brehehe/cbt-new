@@ -43,7 +43,10 @@ class ExamApiController extends Controller
                     $q->withoutGlobalScopes()->select('id', 'module_id', 'company_id', 'is_simulation', 'is_camera');
                 },
                 'timetable.module' => function ($q) {
-                    $q->withoutGlobalScopes()->select('id', 'name', 'duration');
+                    $q->withoutGlobalScopes()->select('id', 'name', 'duration', 'random_answer');
+                },
+                'timetable.timetableModule' => function ($q) {
+                    $q->withoutGlobalScopes()->select('id', 'timetable_id', 'module_id', 'random_answer');
                 },
             ])
             ->where('id', $userTimetableId)
@@ -102,7 +105,13 @@ class ExamApiController extends Controller
                 ->values();
         }
 
-        $questions->each(function ($q) {
+        $shouldRandomizeAnswer = (bool) (
+            $userTimetable->timetable?->timetableModule?->random_answer
+            ?? $userTimetable->timetable?->module?->random_answer
+            ?? false
+        );
+
+        $questions->each(function ($q) use ($shouldRandomizeAnswer, $userTimetableId) {
             if ($q->timetableQuestion) {
                 $tqImages = $q->timetableQuestion->images;
                 if (is_string($tqImages)) {
@@ -122,6 +131,13 @@ class ExamApiController extends Controller
                             $ans->images = array_values(array_map(fn ($img) => media_url($img), $ansImages));
                         }
                     });
+
+                    // Urutkan opsi jawaban: deterministik acak per peserta jika random_answer aktif, atau urut sesuai order
+                    $sortedAnswers = ($shouldRandomizeAnswer && $q->timetableQuestion->type !== 'essay')
+                        ? $q->timetableQuestion->answers->sortBy(fn ($ans) => md5($userTimetableId.'|'.$q->id.'|'.$ans->id))->values()
+                        : $q->timetableQuestion->answers->sortBy('order')->values();
+
+                    $q->timetableQuestion->setRelation('answers', $sortedAnswers);
                 }
             }
         });
@@ -1196,7 +1212,12 @@ class ExamApiController extends Controller
                     if ($randomQuestionMode === 'fully_random') {
                         $modulesQuestions = $modulesQuestions->shuffle()->values();
                     } else {
-                        $modulesQuestions = $modulesQuestions->values();
+                        $modulesQuestions = $modulesQuestions
+                            ->groupBy(fn ($item) => (string) ($item->topic_id ?? ''))
+                            ->sortKeys()
+                            ->map(fn ($group) => $group->shuffle())
+                            ->flatten(1)
+                            ->values();
                     }
                 } else {
                     $modulesQuestions = $modulesQuestions->sortBy('order')->values();

@@ -74,7 +74,7 @@
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-gray-50/80 border border-gray-200/80 rounded-xl mb-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-gray-50/80 border border-gray-200/80 rounded-xl mb-4">
                         <div>
                             <label for="duration" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
                                 Durasi Pengerjaan <span class="text-red-600">*</span>
@@ -120,6 +120,23 @@
                                 <span class="text-xs text-gray-500 font-medium">{{ $random_question ? 'Acak' : 'Urut' }}</span>
                             </div>
                             @error('random_question')
+                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="random_answer" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                                Acak Opsi Jawaban
+                            </label>
+                            <div class="flex items-center gap-3 mt-2">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" wire:model="random_answer" class="sr-only peer">
+                                    <div
+                                        class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                    </div>
+                                </label>
+                                <span class="text-xs text-gray-500 font-medium">{{ $random_answer ? 'Acak' : 'Urut' }}</span>
+                            </div>
+                            @error('random_answer')
                                 <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>

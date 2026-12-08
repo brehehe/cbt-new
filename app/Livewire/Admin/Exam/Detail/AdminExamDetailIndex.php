@@ -1131,9 +1131,19 @@ class AdminExamDetailIndex extends Component
             $index = array_search($currentQuestion->id, $this->questionIds());
             $this->number = $index !== false ? $index + 1 : 1;
 
-            $answers = $questionModel->answers
-                ->sortBy('order')
-                ->values();
+            $shouldRandomizeAnswer = (bool) (
+                $this->userTimetable?->timetable?->timetableModule?->random_answer
+                ?? $this->userTimetable?->timetable?->module?->random_answer
+                ?? false
+            );
+
+            $answers = ($shouldRandomizeAnswer && $questionModel->type !== 'essay')
+                ? $questionModel->answers
+                    ->sortBy(fn ($ans) => md5($this->userTimetableId.'|'.$currentQuestion->id.'|'.$ans->id))
+                    ->values()
+                : $questionModel->answers
+                    ->sortBy('order')
+                    ->values();
 
             $this->question_answers = $answers->map(
                 function ($ans, $i) {

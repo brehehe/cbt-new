@@ -23,6 +23,8 @@ class Module extends Model
         'topic_question_settings' => 'array',
         'material_category_question_settings' => 'array',
         'is_all_questions' => 'boolean',
+        'random_question' => 'boolean',
+        'random_answer' => 'boolean',
     ];
 
     public function company()
