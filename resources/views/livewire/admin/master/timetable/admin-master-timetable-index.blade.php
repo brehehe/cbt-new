@@ -420,6 +420,16 @@
                                                                 Detail
                                                             </button>
                                                         </li>
+                                                        @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
+                                                            <li>
+                                                                <button wire:click="recalculateScores('{{ $timetable->id }}')"
+                                                                    wire:confirm="Apakah Anda yakin ingin menghitung ulang dan memperbarui semua nilai ujian pada jadwal ini?"
+                                                                    class="w-full text-left px-4 py-2 hover:bg-indigo-50 text-indigo-700 font-semibold">
+                                                                    <i class="fa-solid fa-calculator mr-2 text-indigo-600"></i>
+                                                                    Hitung Ulang Nilai
+                                                                </button>
+                                                            </li>
+                                                        @endif
                                                         <li>
                                                             <button wire:click="extraTimeModal('{{ $timetable->id }}')"
                                                                 class="w-full text-left px-4 py-2 hover:bg-gray-100">

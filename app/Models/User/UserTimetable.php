@@ -83,15 +83,94 @@ class UserTimetable extends Model
         });
     }
 
-    public function recalculateMark()
+    public function recalculateMark($evaluateQuestions = true, $markAsDone = false)
     {
-        $questions = $this->userModuleQuestions()->get();
+        $questions = $this->userModuleQuestions()
+            ->withoutGlobalScopes()
+            ->with([
+                'timetableAnswer' => fn($q) => $q->withoutGlobalScopes(),
+                'timetableQuestion' => fn($q) => $q->withoutGlobalScopes(),
+            ])
+            ->get();
+
+        $correctCount = 0;
+
+        if ($evaluateQuestions) {
+            $correctIds = [];
+            $wrongIds = [];
+            $unansweredIds = [];
+            $checkIds = [];
+
+            foreach ($questions as $q) {
+                $type = $q->timetableQuestion->type ?? 'single';
+
+                if ($type === 'essay') {
+                    if ($q->status === 'correct') {
+                        $correctCount++;
+                        continue;
+                    }
+                    if ($q->status === 'wrong') {
+                        continue;
+                    }
+                    if (! empty($q->essay_answer)) {
+                        $checkIds[] = $q->id;
+                    } else {
+                        $unansweredIds[] = $q->id;
+                    }
+                    continue;
+                }
+
+                if ($q->timetable_answer_id) {
+                    if ($q->timetableAnswer && $q->timetableAnswer->is_correct) {
+                        $correctIds[] = $q->id;
+                        $correctCount++;
+                    } else {
+                        $wrongIds[] = $q->id;
+                    }
+                } else {
+                    $unansweredIds[] = $q->id;
+                }
+            }
+
+            if (! empty($correctIds)) {
+                UserModuleQuestion::withoutGlobalScopes()->whereIn('id', $correctIds)->update(['status' => 'correct']);
+            }
+            if (! empty($wrongIds)) {
+                UserModuleQuestion::withoutGlobalScopes()->whereIn('id', $wrongIds)->update(['status' => 'wrong']);
+            }
+            if (! empty($unansweredIds)) {
+                UserModuleQuestion::withoutGlobalScopes()->whereIn('id', $unansweredIds)->update(['status' => 'unanswered']);
+            }
+            if (! empty($checkIds)) {
+                UserModuleQuestion::withoutGlobalScopes()->whereIn('id', $checkIds)->update(['status' => 'check']);
+            }
+        } else {
+            $correctCount = $questions->where('status', 'correct')->count();
+        }
+
         $total = $questions->count();
-        $correct = $questions->where('status', 'correct')->count();
+        $mark = $total > 0 ? round(($correctCount / $total) * 100, 2) : 0;
+        $mark = min($mark, 100);
 
-        $mark = $total > 0 ? round(($correct / $total) * 100, 2) : 0;
+        $updateData = ['mark' => $mark];
+        if ($markAsDone || $this->status !== 'done') {
+            $updateData['status'] = 'done';
+            if (is_null($this->end_exam)) {
+                $updateData['end_exam'] = now();
+            }
+        }
 
-        $this->update(['mark' => $mark]);
+        $this->update($updateData);
+
+        // Tutup sesi live jika masih aktif
+        \App\Models\Exam\ExamLiveSession::withoutGlobalScopes()
+            ->where('user_timetable_id', $this->id)
+            ->where('is_active', true)
+            ->update([
+                'is_active' => false,
+                'connection_status' => 'disconnected',
+                'end_time' => now(),
+            ]);
 
         return $mark;
     }

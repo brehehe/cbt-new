@@ -127,6 +127,15 @@
                                     <i class="fas fa-check-double text-emerald-500 w-4 text-center"></i>
                                     <span>Koreksi Jawaban Essay</span>
                                 </a>
+                                @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
+                                    <button wire:click="recalculateScores('{{ $timetable->id }}')"
+                                        wire:confirm="Apakah Anda yakin ingin menghitung ulang dan memperbarui semua nilai ujian pada jadwal ini?"
+                                        @click="open = false"
+                                        class="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 text-indigo-700 font-semibold transition cursor-pointer">
+                                        <i class="fas fa-calculator text-indigo-500 w-4 text-center"></i>
+                                        <span>Hitung Ulang Nilai</span>
+                                    </button>
+                                @endif
                                 <a href="{{ route('admin.master.timetable.alert', $timetable->id) }}" @click="open = false"
                                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-amber-50 text-amber-700 transition">
                                     <i class="fas fa-triangle-exclamation text-amber-500 w-4 text-center"></i>

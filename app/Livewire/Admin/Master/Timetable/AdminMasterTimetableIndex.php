@@ -507,6 +507,23 @@ class AdminMasterTimetableIndex extends Component
         return redirect()->route('admin.master.timetable.correct', $id);
     }
 
+    public function recalculateScores($id)
+    {
+        if (auth()->user()->hasRole(['Pengawas', 'pengawas'])) {
+            return AlertHelper::error('Akses Ditolak', 'Hanya Admin yang dapat menghitung ulang nilai.');
+        }
+
+        try {
+            $timetable = Timetable::withoutGlobalScopes()->findOrFail($id);
+            $count = $timetable->recalculateMarks(true);
+
+            AlertHelper::success('Berhasil', "Nilai {$count} peserta pada jadwal \"{$timetable->name}\" berhasil dihitung ulang dan diperbarui.");
+        } catch (\Throwable $th) {
+            Log::error('Recalculate Scores Error: '.$th->getMessage());
+            AlertHelper::error('Gagal', 'Gagal memperbarui nilai: '.$th->getMessage());
+        }
+    }
+
     public function delete($id)
     {
         try {

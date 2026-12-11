@@ -45,6 +45,17 @@ class Timetable extends Model
         return $this->hasMany(UserTimetable::class, 'timetable_id', 'id');
     }
 
+    public function recalculateMarks($markAsDone = true)
+    {
+        $userTimetables = $this->userTimetables()->withoutGlobalScopes()->get();
+        $count = 0;
+        foreach ($userTimetables as $userTimetable) {
+            $userTimetable->recalculateMark(true, $markAsDone);
+            $count++;
+        }
+        return $count;
+    }
+
     public function userTimetable()
     {
         return $this->hasOne(UserTimetable::class, 'timetable_id', 'id')

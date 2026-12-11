@@ -141,6 +141,66 @@ class AdminMasterTimetableDetailIndex extends Component
         ]);
     }
 
+    public function recalculateAllScores()
+    {
+        if (auth()->user()->hasRole(['Pengawas', 'pengawas'])) {
+            $this->dispatch('swal:alert', [
+                'type' => 'error',
+                'title' => 'Akses Ditolak',
+                'text' => 'Hanya Admin yang dapat menghitung ulang nilai.',
+            ]);
+            return;
+        }
+
+        try {
+            $timetable = Timetable::withoutGlobalScopes()->findOrFail($this->timetable_id);
+            $count = $timetable->recalculateMarks(true);
+
+            $this->dispatch('swal:alert', [
+                'type' => 'success',
+                'title' => 'Berhasil',
+                'text' => "Nilai {$count} peserta ujian berhasil dihitung ulang dan diperbarui.",
+            ]);
+        } catch (\Throwable $th) {
+            Log::error('Recalculate All Scores Error: '.$th->getMessage());
+            $this->dispatch('swal:alert', [
+                'type' => 'error',
+                'title' => 'Gagal',
+                'text' => 'Gagal memperbarui nilai: '.$th->getMessage(),
+            ]);
+        }
+    }
+
+    public function recalculateScore($userTimetableId)
+    {
+        if (auth()->user()->hasRole(['Pengawas', 'pengawas'])) {
+            $this->dispatch('swal:alert', [
+                'type' => 'error',
+                'title' => 'Akses Ditolak',
+                'text' => 'Hanya Admin yang dapat menghitung ulang nilai.',
+            ]);
+            return;
+        }
+
+        try {
+            $userTimetable = UserTimetable::withoutGlobalScopes()->findOrFail($userTimetableId);
+            $mark = $userTimetable->recalculateMark(true, true);
+
+            $this->dispatch('swal:alert', [
+                'type' => 'success',
+                'title' => 'Berhasil',
+                'text' => "Nilai peserta {$userTimetable->user?->name} berhasil diperbarui menjadi {$mark}.",
+            ]);
+        } catch (\Throwable $th) {
+            Log::error('Recalculate Score Error: '.$th->getMessage());
+            $this->dispatch('swal:alert', [
+                'type' => 'error',
+                'title' => 'Gagal',
+                'text' => 'Gagal memperbarui nilai: '.$th->getMessage(),
+            ]);
+        }
+    }
+
     public function getGrade($mark)
     {
         if ($mark === null) {

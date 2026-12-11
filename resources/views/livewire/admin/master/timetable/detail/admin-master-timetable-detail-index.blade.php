@@ -41,6 +41,16 @@
                                 <span>Export Excel Presensi</span>
                             </button>
                         @else
+                            @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
+                                <button wire:click="recalculateAllScores"
+                                    wire:confirm="Apakah Anda yakin ingin menghitung ulang dan memperbarui semua nilai pada jadwal ini?"
+                                    wire:loading.attr="disabled"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-calculator" wire:loading.remove wire:target="recalculateAllScores"></i>
+                                    <i class="fa-solid fa-spinner fa-spin" wire:loading wire:target="recalculateAllScores"></i>
+                                    <span>Hitung Ulang Semua Nilai</span>
+                                </button>
+                            @endif
                             <button wire:click="exportPdf"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer">
                                 <i class="fa-solid fa-file-pdf"></i>
@@ -341,12 +351,24 @@
                                                 </span>
                                             </td>
                                             <td class="py-3.5 px-4 text-center">
-                                                <button wire:click="confirmDetail('{{ $userTimetable->id }}')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer shadow-xs"
-                                                    title="Lihat Rincian Jawaban Peserta">
-                                                    <i class="fa-solid fa-eye text-[11px]"></i>
-                                                    <span>Jawaban</span>
-                                                </button>
+                                                <div class="flex items-center justify-center gap-1">
+                                                    <button wire:click="confirmDetail('{{ $userTimetable->id }}')"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer shadow-xs"
+                                                        title="Lihat Rincian Jawaban Peserta">
+                                                        <i class="fa-solid fa-eye text-[11px]"></i>
+                                                        <span>Jawaban</span>
+                                                    </button>
+                                                    @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
+                                                        <button wire:click="recalculateScore('{{ $userTimetable->id }}')"
+                                                            wire:confirm="Apakah Anda yakin ingin menghitung ulang nilai peserta ini?"
+                                                            wire:loading.attr="disabled"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer shadow-xs"
+                                                            title="Hitung Ulang Nilai Peserta Ini">
+                                                            <i class="fa-solid fa-calculator text-[11px]"></i>
+                                                            <span>Update Nilai</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @empty
@@ -389,6 +411,14 @@
                 </div>
                 @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
                     <div class="flex gap-2">
+                        <button wire:click="recalculateAllScores"
+                            wire:confirm="Apakah Anda yakin ingin menghitung ulang dan memperbarui semua nilai pada jadwal ini?"
+                            wire:loading.attr="disabled"
+                            class="btn btn-primary !bg-indigo-600 !border-indigo-700 hover:!bg-indigo-700">
+                            <i class="fa-solid fa-calculator mr-2" wire:loading.remove wire:target="recalculateAllScores"></i>
+                            <i class="fa-solid fa-spinner fa-spin mr-2" wire:loading wire:target="recalculateAllScores"></i>
+                            Hitung Ulang Semua Nilai
+                        </button>
                         <button wire:click="exportPdf" class="btn btn-primary !bg-red-600 !border-red-700 hover:!bg-red-700">
                             <i class="fa-solid fa-file-pdf mr-2"></i>
                             Export PDF
@@ -520,11 +550,21 @@
                                     </td>
                                 @endif
                                 <td class="center">
-                                    <div class="flex items-center">
-                                        <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors delete-btn"
-                                            wire:click="confirmDetail('{{ $userTimetable->id }}')">
+                                    <div class="flex items-center justify-center gap-1">
+                                        <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors"
+                                            wire:click="confirmDetail('{{ $userTimetable->id }}')"
+                                            title="Lihat Jawaban">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
+                                        @if(!auth()->user()->hasRole(['Pengawas', 'pengawas']))
+                                            <button class="btn btn-icon text-indigo-600 hover:text-indigo-800 transition-colors"
+                                                wire:click="recalculateScore('{{ $userTimetable->id }}')"
+                                                wire:confirm="Hitung ulang dan perbarui nilai peserta ini?"
+                                                wire:loading.attr="disabled"
+                                                title="Hitung Ulang Nilai Peserta">
+                                                <i class="fa-solid fa-calculator"></i>
+                                            </button>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
